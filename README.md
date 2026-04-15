@@ -1,9 +1,10 @@
-Traffic-Pi: ECE445: Senior Project 2026Sp
-# Road Traffic Detection MVP
+# Traffic-Pi: ECE445: Senior Project 2026Sp
+
+## Road Traffic Detection MVP
 
 OpenCV + YOLOv8 minimal runnable demo for Raspberry Pi 5.
 
-## Quick Start
+### Quick Start
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
