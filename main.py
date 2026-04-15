@@ -23,10 +23,22 @@ def parse_source(source: str) -> Union[int, str]:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Raspberry Pi road traffic detection MVP")
     parser.add_argument("--source", default="0", help="Camera index or path to video file")
+    parser.add_argument(
+        "--camera-backend",
+        default="auto",
+        choices=["auto", "opencv", "picamera2"],
+        help="Video source backend. auto prefers picamera2 for integer camera indices.",
+    )
     parser.add_argument("--model", default="yolov8n.pt", help="YOLO model path")
     parser.add_argument("--conf", type=float, default=0.25, help="Confidence threshold")
     parser.add_argument("--imgsz", type=int, default=640, help="Inference image size")
     parser.add_argument("--show-fps", type=str2bool, default=True, help="Whether to draw FPS")
+    parser.add_argument(
+        "--display",
+        type=str2bool,
+        default=True,
+        help="Whether to open an OpenCV window (set false for SSH/headless runs).",
+    )
     parser.add_argument(
         "--print-interval",
         type=float,
@@ -47,10 +59,16 @@ def run(args: argparse.Namespace) -> int:
     detector = Detector(model_path=args.model, conf=args.conf, imgsz=args.imgsz)
     counter = TrafficCounter()
     renderer = Renderer(show_fps=args.show_fps)
-    video_source = VideoSource(source)
+    video_source = VideoSource(source, backend=args.camera_backend)
 
     window_name = "Road Traffic Detection MVP"
-    cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+    if args.display:
+        cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
+
+    print(
+        f"[INFO] source={args.source} backend={video_source.backend_name} "
+        f"display={'on' if args.display else 'off'}"
+    )
 
     last_print = time.time()
     last_frame_ts = time.time()
@@ -79,7 +97,8 @@ def run(args: argparse.Namespace) -> int:
             summary = counter.count(detections)
             annotated = renderer.draw(frame, detections, summary, fps)
 
-            cv2.imshow(window_name, annotated)
+            if args.display:
+                cv2.imshow(window_name, annotated)
 
             if now - last_print >= args.print_interval:
                 by_class = ", ".join(
@@ -89,12 +108,14 @@ def run(args: argparse.Namespace) -> int:
                 print(f"[STATS] total={summary.total} | {by_class} | fps={fps:.1f}")
                 last_print = now
 
-            key = cv2.waitKey(1) & 0xFF
-            if key in {27, ord("q")}:
-                return 0
+            if args.display:
+                key = cv2.waitKey(1) & 0xFF
+                if key in {27, ord("q")}:
+                    return 0
     finally:
         video_source.release()
-        cv2.destroyAllWindows()
+        if args.display:
+            cv2.destroyAllWindows()
 
 
 def main() -> int:

@@ -40,27 +40,41 @@ Note: `opencv-python-headless` does not support `cv2.imshow`, so use it only for
 python main.py
 ```
 
-### 3.2 Full explicit args
+### 3.2 Raspberry Pi CSI camera (recommended on RPi5)
+```bash
+python main.py --source 0 --camera-backend auto
+```
+
+If running from SSH or without desktop display:
+```bash
+python main.py --source 0 --camera-backend auto --display false
+```
+
+### 3.3 Full explicit args
 ```bash
 python main.py \
   --source 0 \
+  --camera-backend auto \
   --model yolov8n.pt \
   --conf 0.25 \
   --imgsz 640 \
+  --display false \
   --show-fps true \
   --print-interval 1
 ```
 
-### 3.3 Use a video file
+### 3.4 Use a video file
 ```bash
 python main.py --source ./data/test.mp4
 ```
 
 ## 4. CLI Arguments
 - `--source`: camera index or video path, default `0`
+- `--camera-backend`: `auto|opencv|picamera2`, default `auto`
 - `--model`: model path, default `yolov8n.pt`
 - `--conf`: confidence threshold, default `0.25`
 - `--imgsz`: inference image size, default `640`
+- `--display`: open OpenCV window (`true/false`), default `true`
 - `--show-fps`: draw FPS (`true/false`), default `true`
 - `--print-interval`: terminal print interval in seconds, default `1.0`
 - `--max-read-fails`: max consecutive frame read failures before exit, default `30`
@@ -83,6 +97,11 @@ Checks:
 2. Run `ls /dev/video*` and confirm device exists.
 3. Try another index: `--source 1`.
 
+For CSI cameras on Raspberry Pi 5:
+1. Verify camera is detected: `rpicam-hello --list-cameras`.
+2. Prefer backend auto/picamera2: `--camera-backend auto`.
+3. If running in SSH, disable display with `--display false`.
+
 ### 6.2 Model load failure
 Error example: `Failed to load model 'yolov8n.pt'`
 
@@ -98,6 +117,7 @@ python -c "from ultralytics import YOLO; print('ok')"
 Checks:
 1. Run under desktop session (not pure SSH terminal without X forwarding).
 2. Ensure `opencv-python` is installed (not only `opencv-python-headless`).
+3. For headless operation, set `--display false`.
 
 ## 7. Demo Acceptance Checklist
 - `python main.py` starts the app.
