@@ -12,4 +12,9 @@ pip install -r requirements.txt
 python main.py
 ```
 
+Enable the optional congestion visualization:
+```bash
+python main.py --show-congestion true
+```
+
 Full setup and run guide: `RUN_DEMO_ON_RPI5.md`

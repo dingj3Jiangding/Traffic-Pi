@@ -4,7 +4,7 @@ from typing import Union
 
 import cv2
 
-from traffic_demo import Detector, Renderer, TrafficCounter, VideoSource
+from traffic_demo import CongestionVisualizer, Detector, Renderer, TrafficCounter, VideoSource
 
 
 def str2bool(value: str) -> bool:
@@ -34,6 +34,24 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--imgsz", type=int, default=640, help="Inference image size")
     parser.add_argument("--show-fps", type=str2bool, default=True, help="Whether to draw FPS")
     parser.add_argument(
+        "--show-congestion",
+        type=str2bool,
+        default=False,
+        help="Whether to draw congestion level bar and vehicle-area overlay",
+    )
+    parser.add_argument(
+        "--congestion-medium",
+        type=int,
+        default=3,
+        help="Vehicle count threshold for medium congestion",
+    )
+    parser.add_argument(
+        "--congestion-high",
+        type=int,
+        default=6,
+        help="Vehicle count threshold for high congestion",
+    )
+    parser.add_argument(
         "--display",
         type=str2bool,
         default=True,
@@ -58,7 +76,18 @@ def run(args: argparse.Namespace) -> int:
     source = parse_source(args.source)
     detector = Detector(model_path=args.model, conf=args.conf, imgsz=args.imgsz)
     counter = TrafficCounter()
-    renderer = Renderer(show_fps=args.show_fps)
+    congestion_visualizer = (
+        CongestionVisualizer(
+            medium_threshold=args.congestion_medium,
+            high_threshold=args.congestion_high,
+        )
+        if args.show_congestion
+        else None
+    )
+    renderer = Renderer(
+        show_fps=args.show_fps,
+        congestion_visualizer=congestion_visualizer,
+    )
     video_source = VideoSource(source, backend=args.camera_backend)
 
     window_name = "Road Traffic Detection MVP"
@@ -67,7 +96,8 @@ def run(args: argparse.Namespace) -> int:
 
     print(
         f"[INFO] source={args.source} backend={video_source.backend_name} "
-        f"display={'on' if args.display else 'off'}"
+        f"display={'on' if args.display else 'off'} "
+        f"congestion={'on' if args.show_congestion else 'off'}"
     )
 
     last_print = time.time()

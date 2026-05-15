@@ -60,6 +60,7 @@ python main.py \
   --imgsz 640 \
   --display false \
   --show-fps true \
+  --show-congestion false \
   --print-interval 1
 ```
 
@@ -67,6 +68,16 @@ python main.py \
 ```bash
 python main.py --source ./data/test.mp4
 ```
+
+### 3.5 Enable congestion visualization
+```bash
+python main.py --source 0 --show-congestion true
+```
+
+The MVP congestion level is based on the number of vehicles in the current frame:
+- `LOW`: fewer than 3 vehicles
+- `MEDIUM`: 3 to 5 vehicles
+- `HIGH`: 6 or more vehicles
 
 ## 4. CLI Arguments
 - `--source`: camera index or video path, default `0`
@@ -76,11 +87,17 @@ python main.py --source ./data/test.mp4
 - `--imgsz`: inference image size, default `640`
 - `--display`: open OpenCV window (`true/false`), default `true`
 - `--show-fps`: draw FPS (`true/false`), default `true`
+- `--show-congestion`: draw congestion level bar and vehicle-area overlay (`true/false`), default `false`
+- `--congestion-medium`: vehicle count threshold for medium congestion, default `3`
+- `--congestion-high`: vehicle count threshold for high congestion, default `6`
 - `--print-interval`: terminal print interval in seconds, default `1.0`
 - `--max-read-fails`: max consecutive frame read failures before exit, default `30`
 
 ## 5. Runtime Behavior
 - Counted classes only: `car`, `bus`, `truck`, `motorcycle`, `bicycle`
+- Optional congestion visualization:
+  - level bar in the stats panel
+  - red overlay on vehicle areas for medium/high congestion
 - Print format every `print-interval` seconds:
   - total vehicles in current frame
   - count per class

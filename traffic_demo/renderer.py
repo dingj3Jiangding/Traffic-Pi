@@ -1,12 +1,29 @@
+from typing import Optional, Protocol
+
 import cv2
 import numpy as np
 
 from .types import CountSummary, Detections
 
 
+class FrameVisualizer(Protocol):
+    def draw(
+        self,
+        frame: np.ndarray,
+        detections: Detections,
+        summary: CountSummary,
+    ) -> np.ndarray:
+        ...
+
+
 class Renderer:
-    def __init__(self, show_fps: bool = True) -> None:
+    def __init__(
+        self,
+        show_fps: bool = True,
+        congestion_visualizer: Optional[FrameVisualizer] = None,
+    ) -> None:
         self.show_fps = show_fps
+        self.congestion_visualizer = congestion_visualizer
 
     def draw(
         self,
@@ -32,6 +49,8 @@ class Renderer:
             )
 
         self._draw_stats_panel(annotated, count_summary, fps)
+        if self.congestion_visualizer is not None:
+            annotated = self.congestion_visualizer.draw(annotated, detections, count_summary)
         return annotated
 
     def _draw_stats_panel(self, frame: np.ndarray, summary: CountSummary, fps: float) -> None:
